@@ -1,111 +1,156 @@
-# 🏥 Sistema de Gestión y Agendamiento de Citas Médicas
+# Sistema de Gestión y Agendamiento de Citas Médicas
 
-![PHP](https://img.shields.io/badge/PHP-7.4%20%7C%208.x-777BB4?style=for-the-badge&logo=php&logoColor=white)
+<p align="center">
+  <img src="docs/assets/reagendar-cita.jpg" width="850" alt="Interfaz de reagendamiento de citas y disponibilidad del médico">
+</p>
+
+<p align="center"><strong>Aplicación web académica de gestión hospitalaria</strong><br>ESPOCH · Ingeniería de Software · Aplicaciones Informáticas I</p>
+
+![PHP](https://img.shields.io/badge/PHP-777BB4?style=for-the-badge&logo=php&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 ![XAMPP](https://img.shields.io/badge/XAMPP-FB7A24?style=for-the-badge&logo=xampp&logoColor=white)
 
-Aplicación web desarrollada como proyecto académico para la simulación y gestión integral del flujo de citas médicas en un centro hospitalario. El sistema permite la administración de usuarios por roles (Administrador, Médico y Paciente), el agendamiento y reprogramación de citas, emisión de fichas de cancelación y generación de reportes.
+[Instalación local](#instalación-local) · [Capturas](#capturas-de-la-aplicación) · [Arquitectura](#estructura-del-proyecto) · [Limitaciones](#alcance-y-limitaciones)
 
----
+## Descripción
 
-## 🎓 Contexto Académico
+Sistema web que simula el flujo de citas médicas de un centro hospitalario, desde la gestión de usuarios y la disponibilidad horaria hasta el registro de atenciones, el seguimiento de pacientes y la generación de reportes PDF. Cuenta con interfaces diferenciadas para administrador, médico y paciente.
 
-* **Institución:** Escuela Superior Politécnica de Chimborazo (ESPOCH)
-* **Sede:** Riobamba, Ecuador
-* **Carrera:** Ingeniería de Software
-* **Nivel:** Quinto Semestre
-* **Asignatura:** Aplicaciones Informáticas I
+Desarrollado como proyecto académico de quinto semestre de Ingeniería de Software en la Escuela Superior Politécnica de Chimborazo (ESPOCH), Riobamba, Ecuador.
 
----
+## Funcionalidades
 
-## ✨ Características Principales
+| Rol | Funcionalidades |
+| --- | --- |
+| Administrador | Panel de estadísticas, creación y gestión de usuarios, agendamiento y reagendamiento, consultas y reportes PDF. |
+| Médico | Agenda de citas pendientes, registro de atenciones, historial de pacientes, reagendamiento, citas de seguimiento y fichas de evolución. |
+| Paciente | Agendamiento por especialidad, médico y horario, consulta de citas, reagendamiento, cancelación, historial y ticket PDF. |
 
-### 👥 1. Gestión de Roles y Permisos
-* **Administrador (Módulo Central):**
-  * Cuenta maestra predeterminada inicializada directamente desde el script de la base de datos.
-  * Módulo de registro y alta de nuevos usuarios diferenciados por rol: **Médicos** y **Pacientes / Clientes**.
-  * Control general del catálogo de personal médico y administración de accesos.
-* **Médicos:**
-  * Autenticación individual para consultar agenda médica e itinerario de citas asignadas.
-  * Seguimiento de pacientes programados.
-* **Pacientes / Clientes:**
-  * Registro e inicio de sesión para agendamiento autónomo de citas médicas.
-  * Consulta de estado de citas agendadas en tiempo real.
+### Reglas de negocio
 
-### 📅 2. Control Integral de Citas
-* **Agendamiento:** Asignación de especialidad, médico, fecha y horario.
-* **Reagendamiento:** Modificación y actualización de fechas/horas para citas activas.
-* **Cancelación con Ficha:** Proceso de anulación de cita con generación de comprobante o **ficha de cancelación** justificativa.
-* **Reportes y Consultas:** Visualización de fichas de resumen y estado general de atenciones.
+- Consulta de disponibilidad por médico y fecha.
+- Restricción de 24 horas entre citas según la lógica de agendamiento implementada.
+- Cancelación con al menos 48 horas de anticipación.
+- Control de reservas duplicadas mediante una restricción única de médico, fecha y hora en la base de datos.
+- Estados de cita: confirmada, atendida y cancelada.
 
----
+### Reagendamiento y consistencia (actualización del 2 de diciembre de 2026)
 
-## 🛠️ Tecnologías Utilizadas
+- Reagendamiento transaccional sobre la misma cita, sin cancelar previamente ni cambiar el paciente o el médico en el flujo médico.
+- Verificación de titularidad, estado e historial de atención; bloqueo de la fila y reversión ante errores.
+- Control de conflictos de horario mediante la restricción única de la base de datos.
+- La configuración establece la zona horaria `America/Guayaquil`.
 
-* **Servidor Web Local:** XAMPP (Apache)
-* **Lenguaje Backend:** PHP
-* **Base de Datos:** MySQL / MariaDB (gestión vía phpMyAdmin)
-* **Frontend:** HTML5, CSS3, JavaScript (Vanilla / Interacción dinámica)
+### Reportes y datos
 
----
+Los módulos incluyen estadísticas de citas, reportes de pacientes, historiales y fichas clínicas de ejemplo. Chart.js se utiliza para visualizaciones y FPDF 1.82 para documentos PDF.
 
-## 🔑 Datos Iniciales y Credenciales de Prueba
+## Capturas de la aplicación
 
-El script `.sql` ubicado en la carpeta `database/` contiene la estructura relacional y los **datos de prueba inicializados** para ejecutar la aplicación inmediatamente tras la importación:
+Capturas proporcionadas por el autor, correspondientes a un entorno local de pruebas. No constituyen una demostración alojada ni acreditan una nueva ejecución de pruebas.
 
-| Rol | Usuario / Credencial Inicial | Descripción / Función |
-| :--- | :--- | :--- |
-| **Administrador** | *Incluido en el script SQL* | Permite ingresar al panel principal para crear las cuentas de Médicos y Pacientes. |
-| **Médico** | *Generado vía Admin* | Acceso al panel de atención médica y consulta de citas. |
-| **Paciente** | *Generado vía Admin / Registro* | Acceso al panel de agendamiento, reagendamiento y cancelación. |
+| Inicio de sesión | Mis citas — paciente |
+| :---: | :---: |
+| <img src="docs/assets/login.jpg" width="420" alt="Pantalla de inicio de sesión"> | <img src="docs/assets/mis-citas.jpg" width="420" alt="Listado de citas y acciones del paciente"> |
 
-> **Nota:** Puedes consultar las sentencias `INSERT INTO` al final del archivo `.sql` para verificar las credenciales exactas del usuario Administrador registrado.
+La captura de portada muestra el reagendamiento de una cita, con horarios libres, ocupados y seleccionados.
 
----
+## Tecnologías
 
-## 🚀 Guía de Instalación y Despliegue Local
+| Componente | Tecnología |
+| --- | --- |
+| Backend | PHP, MySQLi |
+| Frontend | HTML5, CSS3, JavaScript, Bootstrap, Bootstrap Icons |
+| Base de datos | MySQL / MariaDB |
+| Gráficos y reportes | Chart.js, FPDF 1.82 |
+| Entorno local | Apache, XAMPP, phpMyAdmin |
 
-Sigue estos pasos para ejecutar el proyecto en tu máquina local:
+## Instalación local
 
-### 1. Requisitos Previos
-* Tener instalado [XAMPP](https://www.apachefriends.org/) (con Apache y MySQL activos).
-* Disponer de Git en tu sistema.
+### 1. Requisitos
 
-### 2. Clonar el Repositorio
-Clona este proyecto dentro de la carpeta `htdocs` de XAMPP:
+- [XAMPP](https://www.apachefriends.org/) con Apache, PHP, MySQL/MariaDB y la extensión MySQLi (con soporte para `mysqli_stmt_get_result`).
+- Git (opcional si descargas el ZIP del repositorio).
+- Navegador web moderno.
 
-```bash
-cd C:\xampp\htdocs
+### 2. Descargar el código
+
+En Windows, abre una terminal y ejecuta:
+
+```bat
+cd /d C:\xampp\htdocs
 git clone https://github.com/4nthonyzz/citas-medicas-xampp.git
 ```
 
-### 3. Configuración de la Base de Datos
-1. Inicia los servicios **Apache** y **MySQL** desde el XAMPP Control Panel.
-2. Ingresa a `http://localhost/phpmyadmin` en tu navegador.
-3. Crea una nueva base de datos (por ejemplo: `citas_medicas_db`).
-4. Haz clic en **Importar** y selecciona el archivo SQL ubicado en la ruta:
-   `C:\xampp\htdocs\citas-medicas-xampp\database\citas_medicas.sql`
-5. Haz clic en **Continuar** para ejecutar el script e importar las tablas y datos iniciales.
+### 3. Importar la base de datos
 
-### 4. Ajustar Conexión PHP
-Asegúrate de que tu archivo de conexión (ejemplo: `conexion.php`) contenga los parámetros correctos de tu entorno local:
+1. Inicia Apache y MySQL desde el panel de XAMPP.
+2. Abre [phpMyAdmin](http://localhost/phpmyadmin/).
+3. En la opción **Importar**, selecciona [`sql/practica.sql`](sql/practica.sql) dentro del repositorio.
+4. Ejecuta el script. Crea la base `practica`, sus tablas y cuentas de ejemplo.
 
-```php
-$host = "localhost";
-$user = "root";      // Usuario por defecto en XAMPP
-$pass = "";          // Contraseña vacía por defecto
-$db   = "citas_medicas_db";
+> [!WARNING]
+> El script contiene `DROP DATABASE IF EXISTS practica`. No lo ejecutes sobre una base de datos que necesites conservar sin realizar una copia de seguridad. Utiliza un entorno exclusivo de pruebas.
+
+### 4. Revisar la conexión
+
+El archivo real de configuración es [`config/Cconexiones.php`](config/Cconexiones.php). La configuración predeterminada de desarrollo utiliza `localhost`, usuario `root`, contraseña vacía y la base `practica`.
+
+Si tu entorno local usa otros valores, ajusta ese archivo. No utilices esta configuración para producción.
+
+### 5. Abrir la aplicación
+
+[http://localhost/citas-medicas-xampp/Index.html](http://localhost/citas-medicas-xampp/Index.html)
+
+Se utiliza `Index.html` explícitamente, respetando las mayúsculas del nombre del archivo.
+
+## Cuentas de prueba
+
+El script SQL incluye usuarios de ejemplo para los tres roles. Consulta las sentencias `INSERT INTO` y sus comentarios en [`sql/practica.sql`](sql/practica.sql). No uses datos ni contraseñas reales.
+
+**Incidencia conocida de la versión local revisada:** el administrador inicial usa el identificador `admin`, pero el formulario de inicio de sesión exige diez dígitos. Hasta corregir esta validación, puedes usar un identificador numérico ficticio para esa cuenta en tu base local de pruebas. Después de importar el SQL, ejecuta en phpMyAdmin:
+
+```sql
+USE practica;
+UPDATE usuarios SET cedula = '0000000001'
+WHERE cedula = 'admin' AND rol = 'Administrador';
 ```
 
-### 5. Ejecución
-Abre tu navegador e ingresa a la siguiente dirección:
-`http://localhost/citas-medicas-xampp`
+Usa ese identificador y la contraseña de prueba documentada en el SQL. Este ajuste no modifica la contraseña ni el rol y debe hacerse exclusivamente en una base de pruebas nueva. La alternativa permanente es adaptar la validación del login para admitir también el identificador de administrador.
 
----
+## Estructura del proyecto
 
-## 📄 Licencia y Uso Académico
+```text
+citas-medicas-xampp/
+├── Index.html          # Inicio de sesión
+├── config/             # Configuración MySQLi
+├── controller/         # Autenticación, citas, roles y reportes
+├── Models/             # Acceso a datos y lógica del dominio
+├── view/               # Vistas de administrador, médico y paciente
+├── public/             # CSS, JavaScript y fuentes locales
+├── sql/practica.sql    # Esquema y datos de prueba
+├── fpdf182/            # Biblioteca para generación PDF
+└── docs/assets/        # Capturas de la aplicación
+```
 
-Este proyecto fue desarrollado con fines exclusivamente académicos para la asignatura de **Aplicaciones Informáticas I** de la **ESPOCH**. Queda libre su consulta y adaptación para propósitos educativos.
+La organización separa modelos, controladores y vistas siguiendo un enfoque MVC. La base de datos utiliza las tablas `usuarios`, `citas` y `atenciones`, relacionadas mediante claves foráneas.
+
+## Validación documentada
+
+El informe `REPORTE_CORRECCION_REAGENDAMIENTO.md` incluido en la versión local del 2 de diciembre de 2026 registra 12 casos repetidos tres veces (36 ejecuciones conformes), con PHP 8.2.12, MariaDB 10.4.32 y Chrome 158 en un entorno aislado. Incluye pruebas de titularidad, horarios ocupados, fechas inválidas, reversión de transacciones y concurrencia. Estos resultados corresponden al informe de esa versión, no a una nueva ejecución.
+
+## Validación sugerida
+
+Después de instalar, comprueba el acceso de los tres roles, la creación de citas, la disponibilidad, las restricciones temporales, el reagendamiento, la cancelación, el registro de atenciones y la exportación de PDF. Estas son pruebas recomendadas, no una declaración de resultados ejecutados en esta revisión.
+
+## Alcance y limitaciones
+
+Proyecto académico para ejecución local con datos ficticios; no es un sistema clínico listo para producción. Antes de un despliegue real, se requiere una revisión de seguridad, privacidad y protección de datos, especialmente de la autorización de endpoints, las contraseñas (migración de SHA-256 a `password_hash` / `password_verify`), sesiones, CSRF, configuración y manejo de datos sanitarios.
+
+No se ha verificado una versión pública desplegada. GitHub Pages no ejecuta el backend PHP ni la base de datos MySQL.
+
+## Contexto académico y licencia
+
+Proyecto desarrollado para Aplicaciones Informáticas I, quinto semestre de Ingeniería de Software, ESPOCH, Riobamba, Ecuador. El repositorio no contiene una licencia independiente del proyecto; no se presume una licencia de software libre. FPDF incluye su propio archivo de licencia.
